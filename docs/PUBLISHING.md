@@ -140,3 +140,7 @@ PLAYWRIGHT_PATH="<playwright>" node tools/verify-adapter.mjs publish/bilibili-to
 ### 2026-12-27 21:00（北京时间）回查
 
 - 各平台无变化：TapTap 开发者平台 `V-20261227` 仍在线，小红书已发布，抖音已投稿，TapTap Play/Cloudflare/GitHub 均 HTTP 200；B站 Toy 不发布。
+
+### 2026-12-28 00:00（北京时间）回查
+
+- 各平台无变化：TapTap 开发者平台 `V-20261227` 仍在线，小红书已发布，抖音已投稿，TapTap Play/Cloudflare/GitHub 均 HTTP 200；B站 Toy 不发布。
