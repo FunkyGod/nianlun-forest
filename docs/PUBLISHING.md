@@ -10,7 +10,7 @@
 | 平台 | 状态 | 链接 / 编号 | 产物 | 备注 |
 | --- | --- | --- | --- | --- |
 | TapTap Play（社区版） | ✅ 已上线 | https://play.taptap.com/p/ejysfn-nianlun-forest （game id `u-y4ntmdsuwm`，code `ejysfn`，快照 `450f66819a9802056210`） | `publish/taptap-play/`（65 文件，1,310,454 B） | `check_game` passed（0 block；2 warn：`config.no_demo`、`code.local_storage` 静态扫描，运行时由 `tap-host-bridge.js` 的 feedStore shim 兜底）；首屏预下载估算 954,518 B（< 1 MiB 流畅目标）；`publish_game(public:true)` 成功，`status=live`；无头 390×844 / 320×568 全流程通过 |
-| TapTap 开发者平台 | ✅ 已提审·审核中 | app_id `1218011`，版本 `V-20261227`（version_id / audit_id `1602393`）；商店页 https://www.taptap.cn/app/1218011 ｜资料页 https://developer.taptap.cn/v3/588792/app/1218011/store/update | H5 包 `publish/taptap-platform/nianlun-forest-h5.zip`（1,124,464 B，65 条目，根目录 `nianlun-forest/index.html`，package/version id `1003762`） | 创建 → 上传 H5 → 绑定 main → 填资料/素材 → 预检通过 → 提审。首次提审被驳回（宣传图设计/玩法清晰度、实机视频核心玩法不足 10 秒），已重做 v3 宣传图与 23.7 秒实机视频（连续核心玩法约 16 秒）并重新提审，`precheck` passed、`blockers=[]`，当前 `status=reviewing` |
+| TapTap 开发者平台 | ✅ 已提审·审核中 | app_id `1218011`，版本 `V-20261227`（version_id / audit_id `1602393`）；商店页 https://www.taptap.cn/app/1218011 ｜资料页 https://developer.taptap.cn/v3/588792/app/1218011/store/update | H5 包 `publish/taptap-platform/nianlun-forest-h5.zip`（1,124,464 B，65 条目，根目录 `nianlun-forest/index.html`，package/version id `1003762`） | 创建 → 上传 H5 → 绑定 main → 填资料/素材 → 预检通过 → 提审。前两次被驳回；针对最新驳回（实机录屏仅前 6–8 秒展示核心玩法、00:08 起为静止「树眠」结算界面）重录 31.5 秒全程连续对局实机视频 v3（videoId `6363607`，26 次真实落子、6 次满行开花，无结算界面），回填 `gameplay_demo_video` 后重新提审：`precheck` passed、`blockers=[]`，当前 `status=reviewing` |
 | 小红书小工具 | ✅ 已送审·审核中 | appId `6b3080e1261c1b00159ebffd`，v1.0.0，status `1`「审核中」，rejectReason 为空；预览 appId `6b307de7261c1b00159ebfc6`，二维码 `publish/xiaohongshu-publish/preview-qr.png` | `publish/nianlun-forest-xhs-1.0.0.zip`（859,911 B，47 文件，根目录 `index.html`）；适配目录 `publish/xiaohongshu/`（1,037,635 B） | `audit_artifact.py` PASS（0 error / 0 warning）；无头 390×844 / 320×568 全流程通过；用户扫码确认预览后已 `submit --confirm` 送审，回执 `status: submitted`，`status` 回查 `status=1` 审核中 |
 | 抖音小站 | ✅ 已投稿·审核中 | task_id `7723700398922320666`，app_id `tt0f5f79e29077dbdd21`，版本 `0.0.1`，作品页 https://creator.douyin.com/doubridge/?task_id=7723700398922320666 | 工程 `publish/douyin/`（76 文件，1,124,556 B）；最终 ZIP 5,096,569 B（sha256 `d60d91be164af337…`）；封面 `publish/materials/cover-900x1200.jpg`；首屏 `publish/douyin-verify/actions-final/dpr-1-feed-first-screen.png` | `check` 0 error / 7 warn；完整无头自检（DPR1+DPR2 双 DPR 操作 + Feed↔详情往返 + 独立详情冷启动）全部 passed；首屏样式校验 stage 3 通过；门户确认协议并点击「发布到抖音」，CLI `status` 回读 `publish_status=2`「已投稿」，`published_at=2026-12-27T03:17:13.237Z`；审核结果需在创作者中心「内容管理」查看（不以 published 字段推断审核通过） |
 | Cloudflare Pages | ✅ 已部署 | https://nianlun.funkygod.vip （自定义域）＋ https://nianlun-forest.pages.dev （默认域）；项目 `nianlun-forest`，部署 `0904ee22` / `02cf2d76`（文档提交自动重建） | 由 GitHub `FunkyGod/nianlun-forest` main 自动构建（`node tools/build-pages.mjs` → `dist/pages/index.html`） | CNAME `nianlun.funkygod.vip` → `nianlun-forest.pages.dev`（proxied）；部署 build/deploy success；Node fetch 与无头 Chrome 实测 HTTP 200、标题《年轮之森》、55 项素材、开始页正常、无控制台错误 |
@@ -26,7 +26,7 @@ python tools/make-materials.py      # 图标、600×800 封面、900×1200 封�
 python tools/render-audio.mjs       # 离线渲染 10 个程序化音效为 MP3（供抖音适配版播放）
 node tools/build-adapters.mjs       # 多文件适配包：taptap-play / xiaohongshu / bilibili-toy / taptap-platform zip / pages
 node tools/build-douyin.mjs         # 抖音 Canvas 2D 适配工程（publish/douyin）
-node tools/record-gameplay.mjs      # TapTap 开发者平台实机录屏（780×1688，H.264，23.7s）
+node tools/record-gameplay.mjs      # TapTap 开发者平台实机录屏（780×1688，H.264，31.5s；固定种子 4 + 自动按键规划，全程连续真实对局）
 PLAYWRIGHT_PATH="<playwright>" node tools/verify-adapter.mjs publish/taptap-play taptap-play
 PLAYWRIGHT_PATH="<playwright>" node tools/verify-adapter.mjs publish/xiaohongshu xiaohongshu
 PLAYWRIGHT_PATH="<playwright>" node tools/verify-adapter.mjs publish/bilibili-toy bilibili-toy
@@ -56,7 +56,7 @@ PLAYWRIGHT_PATH="<playwright>" node tools/verify-adapter.mjs publish/bilibili-to
   - 图标 `publish/materials/icon-512.png`（512×512，asset `1801289`）。
   - 横版宣传图 `publish/materials/banner-1920x1080.jpg`（1920×1080，478,762 B，asset `1802483`）与方图 `publish/materials/square-1440x1440.jpg`（1440×1440，543,339 B，asset `1802485`）：全幅统一森林/花树插画 + 木牌标题（仅标题文字，无额外文案）+ 棋盘上真实数字骨牌堆叠、下落骨牌与 2048 开花高亮，无手机外框、无嵌套截图、无模糊填充拼接、标题不遮挡角色。
   - 实机截图 6 张（780×1688；`shot-01-game`、`shot-02-hud`、`shot-03-tree`、`shot-04-win`、`shot-05-board`、`shot-06-alt`，asset `1801293/1801297/1801298/1801300/1801301/1801463`）。
-  - 实机录屏 `publish/taptap-platform/materials/gameplay-demo.mp4`（780×1688，23.7s，30fps，H.264，1,497,010 B，videoId `6363079`）：0–1.6s 开始页与跳过教学，约 1.6–18.0s 连续真实对局（移动/旋转/硬降、落子与合并），随后满行开花与 2048 花树展示/千年轮结算；全程 100% 真实游戏画面。
+  - 实机录屏 `publish/taptap-platform/materials/gameplay-demo.mp4`（v3，780×1688，31.5s，30fps，H.264，4,443,777 B，sha256 `7dd75871fe51dcf6…`，videoId `6363607`，录制日志 `publish/taptap-platform/video-record-log.json`）：第一帧即进入真实对局（`?seed=4&skipintro=1` 跳过开始页与教学），0.8–30.9s 连续 26 次真实落子（移动/旋转/硬降、落子与合并、回响倍率、6 次满行开花得分 0→3186、最大年轮 64、棋盘顶行始终 ≤4），全程无开始页、无树眠/结算界面、无浏览器/设备 UI、无字幕配音；0–5s 内已展示落子、合并与开花（00:03.5 首次开花）。录制方式：`tools/record-gameplay.mjs` 驱动无头 Chrome（真实 GPU 硬件加速）真实点击/按键操作，`tools/gameplay-bot.mjs` 仅根据实时棋盘状态选择按键（旋转次数/平移格数/硬降），不修改游戏状态，画面 100% 真实游戏画面。
   - 发布设置：Android `region_flag_android="4"`（正式上线）、iOS `region_flag_ios="0"`（正式上线）、`miniapp_ad_enabled=false`。
 - 资质：隐私「不处理个人信息」声明（audit `48559`，`prepare-privacy-scan` 报告 `af0c6b5e…`，version_id `1003762`）已提交审核；AI 接入声明 `provide_aigc_service=false`（audit `542890`）已提交审核；适龄分级 8+（audit `542890`）已提交审核；资质判断事实：不联网、无内购、无 IP 授权、发布意图 launch。
 - 审核经过：
@@ -64,6 +64,8 @@ PLAYWRIGHT_PATH="<playwright>" node tools/verify-adapter.mjs publish/bilibili-to
   2. 2026-12-27 修复：重做 v3 横版/方图宣传图（木牌标题 + 密集数字棋盘 + 下落骨牌 + 2048 开花高亮 + 芽灵/花树统一构图）；重录 23.7s 实机视频（连续核心玩法约 16s）；上传新素材并回填 `banner_4`、`square_promo_image`、`gameplay_demo_video`（`stale:[]`，updated_fields 含三项）。
   3. 预检：`precheck-review` → `preaudit_status=passed`、`preaudit_passed=true`、`blockers=[]`（仅保留历史驳回提醒与资质审核中提醒）。
   4. 重新提交：`submit-review --yes`（idempotency-key `nianlun-review-v3-20261227`）→ `audit_id=1602393`、`status=reviewing`、`version_id=1602393`；`get-version` 回读 `V-20261227` 为「审核中」。
+  5. 第二轮审核（2026-12-27 11:34:38 驳回，review_rejected `updated_time=1798342478`）：仅指出实机录屏问题——「仅前约 6 至 8 秒（00:00-00:06）展示了核心玩法过程，00:08 起至视频结尾（00:22）均为静止的『树眠』结算界面，核心玩法展示总时长不足 10 秒。请补充更多实际游玩操作画面后再提交。」（宣传图问题已通过）。
+  6. 2026-12-27 修复重录并第三次提审：用 `tools/record-gameplay.mjs` + `tools/gameplay-bot.mjs` 重录 v3 实机视频（31.5s，全程连续真实对局，0–5s 内即展示落子/合并/开花，无结算界面，详见上）；`upload-video --scene gameplay_demo_video` 得到新 videoId `6363607`；`save-changes` 仅回填 `gameplay_demo_video`（expected `6363079` → value `6363607`，`stale:[]`，`updated_fields` 仅该字段；未重传包体与宣传图），回读确认 `gameplay_demo_video=6363607`、`banner_4`/`square_promo_image` 未变。`precheck-review` → `preaudit_status=passed`、`preaudit_passed=true`、`blockers=[]`、无新增 PREAUDIT 提示（warnings 仅历史 `AUDIT_REJECTED` 与 `QUALIFICATION_FACTS_UNCONFIRMED`）；`prepare-review-snapshot` → `status=ready`、`revision=1602393`；`submit-review --yes`（idempotency-key `nianlun-review-v4-20261227`，`release_schedule=immediate`）→ `audit_id=1602393`、`status=reviewing`、`version_id=1602393`；`get-version` 回读 `V-20261227` 为「审核中」（最新 `review_submitted` `updated_time=1798344565` = 2026-12-27 12:09:25 北京时间）。
 
 ### 3. 小红书小工具
 
@@ -113,7 +115,7 @@ PLAYWRIGHT_PATH="<playwright>" node tools/verify-adapter.mjs publish/bilibili-to
 
 ## 阻塞与用户需操作
 
-1. **TapTap 开发者平台**：`V-20261227` 审核中（宣传图 v3、实机视频 v2）；若再次驳回，按 `get-version` 的 `status_reason` 修复后 `save-changes + precheck-review + submit-review --yes`。隐私/AI 声明/适龄 8+ 审核中。
+1. **TapTap 开发者平台**：`V-20261227` 审核中（宣传图 v3、实机视频 v3，videoId `6363607`，31.5s 全程连续真实对局）；若再次驳回，按 `get-version` 的 `status_reason` 修复后 `save-changes + precheck-review + submit-review --yes`。隐私/AI 声明/适龄 8+ 审核中。
 2. **小红书小工具**：appId `6b3080e1261c1b00159ebffd` v1.0.0 审核中，`rejectReason` 为空；若驳回按原因修复后重新预览/送审。
 3. **抖音小站**：已投稿，审核结果在创作者中心「内容管理」查看；模拟器意见仅供参考，真机效果以抖音 App 为准；如需真机预览/调试可后续执行 `real-device-preview`。
 4. **B站 Toy**：等待官方 Toy CLI 白名单资格审核（申请帖此前已由甲流发布跟进任务提交：https://www.bilibili.com/opus/1286004068519510024 ），通过后再登录提审；本轮无需用户重复授权。
