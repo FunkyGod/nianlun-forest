@@ -188,83 +188,221 @@ def make_vertical_cover():
     im = im.convert('RGB')
     im.save(os.path.join(OUT, 'cover-900x1200.jpg'), quality=92)
     im.resize((600, 800), Image.LANCZOS).save(os.path.join(OUT, 'cover-600x800.jpg'), quality=92)
+    im.resize((600, 800), Image.LANCZOS).save(os.path.join(OUT, 'cover-600x800.webp'), 'WEBP', quality=88, method=6)
     print('cover ok')
 
+def _gradient_text(canvas, xy, text, font, stops, stroke, stroke_w=10, anchor='mm', glow=None, shadow=(20, 30, 20, 150)):
+    """带渐变填充、深色描边、阴影与辉光的标题字"""
+    x, y = xy
+    # 阴影
+    sh = Image.new('RGBA', canvas.size, (0, 0, 0, 0))
+    sd = ImageDraw.Draw(sh)
+    sd.text((x, y + stroke_w + 8), text, font=font, fill=shadow, stroke_width=stroke_w, stroke_fill=shadow, anchor=anchor)
+    sh = sh.filter(ImageFilter.GaussianBlur(7))
+    canvas.alpha_composite(sh)
+    if glow:
+        gl = Image.new('RGBA', canvas.size, (0, 0, 0, 0))
+        gd = ImageDraw.Draw(gl)
+        gd.text((x, y), text, font=font, fill=glow, stroke_width=stroke_w + 8, stroke_fill=glow, anchor=anchor)
+        gl = gl.filter(ImageFilter.GaussianBlur(stroke_w * 2.2))
+        canvas.alpha_composite(gl)
+    # 描边层
+    lay = Image.new('RGBA', canvas.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay)
+    d.text((x, y), text, font=font, fill=(0, 0, 0, 0), stroke_width=stroke_w, stroke_fill=stroke, anchor=anchor)
+    canvas.alpha_composite(lay)
+    # 渐变填充（用文字蒙版）
+    mask = Image.new('L', canvas.size, 0)
+    md = ImageDraw.Draw(mask)
+    md.text((x, y), text, font=font, fill=255, anchor=anchor)
+    bbox = mask.getbbox()
+    if not bbox:
+        return
+    grad = Image.new('RGBA', canvas.size, (0, 0, 0, 0))
+    gd = ImageDraw.Draw(grad)
+    x0, y0, x1, y1 = bbox
+    for yy in range(y0, y1 + 1):
+        t = (yy - y0) / max(1, y1 - y0)
+        xseg = t * (len(stops) - 1)
+        seg = min(len(stops) - 2, int(xseg))
+        lt = min(1.0, max(0.0, xseg - seg))
+        c = tuple(int(stops[seg][i] + (stops[seg + 1][i] - stops[seg][i]) * lt) for i in range(3)) + (255,)
+        gd.line((x0, yy, x1, yy), fill=c)
+    canvas.alpha_composite(Image.composite(grad, Image.new('RGBA', canvas.size, (0, 0, 0, 0)), mask))
+
+def _plaque_text(canvas, xy, text, font, plaque_w, plaque_h, title_fill=(59, 46, 30, 255)):
+    """奶油木牌标题（柔和投影 + 木质边框 + 松解码装饰），只放游戏标题"""
+    cx, cy = xy
+    x0, y0 = int(cx - plaque_w / 2), int(cy - plaque_h / 2)
+    # 投影
+    sh = Image.new('RGBA', canvas.size, (0, 0, 0, 0))
+    sd = ImageDraw.Draw(sh)
+    sd.rounded_rectangle((x0 + 4, y0 + 12, x0 + plaque_w + 4, y0 + plaque_h + 12), radius=int(plaque_h * 0.28), fill=(14, 28, 20, 150))
+    sh = sh.filter(ImageFilter.GaussianBlur(10))
+    canvas.alpha_composite(sh)
+    d = ImageDraw.Draw(canvas)
+    d.rounded_rectangle((x0, y0, x0 + plaque_w, y0 + plaque_h), radius=int(plaque_h * 0.28),
+                        fill=(246, 236, 211, 255), outline=(92, 69, 43, 255), width=8)
+    d.rounded_rectangle((x0 + 12, y0 + 12, x0 + plaque_w - 12, y0 + plaque_h - 12), radius=int(plaque_h * 0.23),
+                        outline=(201, 170, 112, 255), width=3)
+    # 松针/叶片小装饰
+    for sx in (x0 + 44, x0 + plaque_w - 44):
+        d.ellipse((sx - 8, y0 + plaque_h - 22, sx + 8, y0 + plaque_h - 6), fill=(73, 112, 71, 255))
+        d.arc((sx - 12, y0 + plaque_h - 28, sx + 12, y0 + plaque_h - 4), 200, 340, fill=(47, 74, 56, 255), width=3)
+    _gradient_text(canvas, (cx, cy - 4), text, font, [(255, 250, 232), (255, 233, 168), (232, 176, 78)],
+                   (47, 74, 56, 255), stroke_w=7, glow=(255, 230, 160, 60))
+
+def _draw_active_piece(canvas, cx, cy, type_cells, tile_size, angle=0):
+    """在棋盘上方绘制当前下落骨牌（带光晕与虚线幽灵落点）"""
+    layer = Image.new('RGBA', canvas.size, (0, 0, 0, 0))
+    for (gx, gy, val) in type_cells:
+        t = art(f'tiles/{val}.png').resize((int(tile_size * 0.94), int(tile_size * 0.94)), Image.LANCZOS)
+        td = ImageDraw.Draw(t)
+        txt = str(val)
+        fsize = int(tile_size * (0.40 if len(txt) <= 2 else 0.32 if len(txt) == 3 else 0.27))
+        tf = ImageFont.truetype(FONT_BOLD, fsize)
+        ink = (255, 247, 226) if val >= 256 else (38, 48, 31)
+        td.text((t.width / 2 + 1.5, t.height / 2 + 2), txt, font=tf, fill=(0, 0, 0, 60), anchor='mm')
+        td.text((t.width / 2, t.height / 2), txt, font=tf, fill=ink, anchor='mm')
+        layer.alpha_composite(t, (int(cx + gx * tile_size), int(cy + gy * tile_size)))
+    if angle:
+        layer = layer.rotate(angle, resample=Image.BICUBIC, center=(cx, cy))
+    canvas.alpha_composite(layer)
+
+def _sparkles(canvas, cx, cy, radius, n=14, color=(255, 238, 170)):
+    import math, random
+    rnd = random.Random(2048)
+    layer = Image.new('RGBA', canvas.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    for i in range(n):
+        a = (i / n) * math.pi * 2 + rnd.random() * 0.5
+        r = radius * (0.45 + rnd.random() * 0.65)
+        x = cx + math.cos(a) * r
+        y = cy + math.sin(a) * r * 0.9
+        s = 4 + rnd.random() * 7
+        d.ellipse((x - s, y - s, x + s, y + s), fill=color + (int(120 + rnd.random() * 100),))
+    layer = layer.filter(ImageFilter.GaussianBlur(1.5))
+    canvas.alpha_composite(layer)
+    for i in range(n):
+        a = (i / n) * math.pi * 2 + rnd.random()
+        r = radius * (0.3 + rnd.random() * 0.5)
+        x = cx + math.cos(a) * r
+        y = cy + math.sin(a) * r * 0.85
+        s = 3 + rnd.random() * 5
+        d.ellipse((x - s, y - s, x + s, y + s), fill=(255, 246, 214, 220))
+
+def _petal_burst(canvas, cx, cy, spread, n=14, seed=7):
+    import random, math
+    rnd = random.Random(seed)
+    petals = [art('fx/petal.png'), art('fx/leaf.png')]
+    for i in range(n):
+        p = petals[i % 2].copy()
+        s = rnd.randint(int(spread * 0.10), int(spread * 0.20))
+        p = p.resize((s, s), Image.LANCZOS)
+        p = p.rotate(rnd.randint(0, 360), expand=True)
+        a = rnd.random() * math.pi * 2
+        rr = spread * (0.25 + rnd.random() * 0.85)
+        px = int(cx + math.cos(a) * rr)
+        py = int(cy + math.sin(a) * rr * 0.72)
+        canvas.alpha_composite(p, (px, py))
+
 def make_banner():
+    # ---------- 16:9 横版宣传图：全幅统一插画 + 木牌标题 + 清晰核心玩法（下落骨牌/合并/2048 开花） ----------
     W, H = 1920, 1080
     im = make_backdrop(W, H)
-    # 右侧花树
     tree = art('bg/tree-2048.webp')
-    tw = 900
+    tw = 1020
     th = int(tree.height * tw / tree.width)
-    tree_r = tree.resize((tw, th), Image.LANCZOS)
-    im.alpha_composite(tree_r, (W - tw + 120, 120))
-    # 左侧暖色光晕衬标题
+    im.alpha_composite(tree.resize((tw, th), Image.LANCZOS), (W - tw + 80, 70))
+    # 左侧柔光
     glow = Image.new('RGBA', (W, H), (0, 0, 0, 0))
     gd = ImageDraw.Draw(glow)
-    gd.ellipse((-260, -140, 1080, 820), fill=(255, 238, 190, 42))
-    glow = glow.filter(ImageFilter.GaussianBlur(90))
+    gd.ellipse((-300, -160, 1040, 840), fill=(255, 238, 190, 48))
+    glow = glow.filter(ImageFilter.GaussianBlur(100))
     im.alpha_composite(glow)
-    # 标题区
-    f_title = ImageFont.truetype(FONT_SERIF, 220)
-    f_sub = ImageFont.truetype(FONT_BOLD, 62)
-    f_small = ImageFont.truetype(FONT_BOLD, 40)
-    put_glow_text(im, (125, 300), '年轮之森', f_title, (255, 243, 207, 255), (38, 62, 48, 255), 12, glow=(255, 225, 150, 110), anchor='lm')
+    # 标题木牌（只含完整标题）
+    f_title = ImageFont.truetype(FONT_SERIF, 168)
+    _plaque_text(im, (560, 250), '年轮之森', f_title, 840, 270)
+    # 左侧玩法示意：2+2 合成 4 的骨牌下落 + 芽灵
+    ts = 96
+    _draw_active_piece(im, 188, 470, [(0, 0, 2), (1, 0, 2), (2, 0, 4), (3, 0, 4)], ts * 0.86, angle=-6)
+    # 向下引导的柔光箭头
     d = ImageDraw.Draw(im)
-    sub = '2048 × 俄罗斯方块'
-    tw2 = d.textlength(sub, font=f_sub)
-    d.rounded_rectangle((125, 430, 125 + tw2 + 72, 526), radius=48, fill=(43, 61, 51, 240), outline=(255, 233, 168, 255), width=5)
-    d.text((125 + 36 + tw2 / 2, 478), sub, font=f_sub, fill=(255, 233, 168, 255), anchor='mm')
-    # 卖点三行
-    lines = ['同数相拥翻倍 · 满行开花留种子', '把一枚年轮长到 2048，唤醒眠树', '竖屏单手 · 单局 3–8 分钟 · 离线可玩']
-    for i, line in enumerate(lines):
-        y = 604 + i * 74
-        d.ellipse((132, y - 10, 152, y + 10), fill=(255, 233, 168, 255), outline=(38, 62, 48, 255), width=3)
-        d.text((172, y), line, font=f_small if i < 2 else f_small, fill=(255, 250, 235, 255), stroke_width=3, stroke_fill=(30, 48, 39, 255), anchor='lm')
-    # 右侧棋盘（不遮标题）
+    for k in range(3):
+        yy = 590 + k * 26
+        d.line((265, yy, 265, yy + 14), fill=(255, 233, 168, 190), width=7)
+        d.line((249, yy + 8, 265, yy + 24, 281, yy + 8) if False else (249, yy + 20, 265, yy + 36), fill=(255, 233, 168, 190), width=7)
+        d.line((281, yy + 20, 265, yy + 36), fill=(255, 233, 168, 190), width=7)
+        break
+    # 右侧棋盘：密集堆叠 + 顶部下落块 + 2048 高亮与花瓣爆裂
     tiles = [
-        (0, 7, 2), (1, 7, 4), (2, 7, 8), (3, 7, 16), (4, 7, 32), (5, 7, 64),
+        (0, 8, 4), (1, 8, 8), (2, 8, 16), (3, 8, 32), (4, 8, 64), (5, 8, 128),
+        (0, 7, 32), (1, 7, 64), (2, 7, 128), (3, 7, 256), (4, 7, 512), (5, 7, 1024),
         (0, 6, 128), (1, 6, 256), (2, 6, 512), (3, 6, 1024), (4, 6, 2048),
-        (2, 5, 64), (3, 5, 128), (4, 5, 256),
-        (1, 4, 8), (2, 4, 16),
+        (1, 5, 64), (2, 5, 128), (3, 5, 256), (4, 5, 512),
+        (2, 4, 16), (3, 4, 32),
     ]
-    draw_board(im, 1440, 570, 540, 760, tiles)
-    # 芽灵放左下角
-    sprout = art('actors/sprout-cheer.png').resize((240, 240), Image.LANCZOS)
-    im.alpha_composite(sprout, (160, 786))
+    board = draw_board(im, 1410, 620, 650, 900, tiles)
+    # 下落块（棋盘顶部）
+    _draw_active_piece(im, 1300, 216, [(0, 0, 4), (0, 1, 8), (1, 1, 4), (2, 1, 8)], 73, angle=0)
+    # 2048 高亮 + 花瓣与星芒
+    gx, gy = 1410 - 650 // 2, 620 - 900 // 2
+    bx, by = int(gx + 650 * 0.065), int(gy + 900 * 0.115)
+    gw, gh = int(650 * 0.87), int(900 * 0.775)
+    cw, ch = gw / 6, gh / 9
+    tcx = bx + 4.5 * cw
+    tcy = by + 6.5 * ch
+    glow2 = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(glow2).ellipse((tcx - 110, tcy - 110, tcx + 110, tcy + 110), fill=(255, 230, 150, 150))
+    glow2 = glow2.filter(ImageFilter.GaussianBlur(26))
+    im.alpha_composite(glow2)
+    _sparkles(im, tcx, tcy, 125, 16)
+    _petal_burst(im, tcx, tcy, 190, 16, 5)
+    # 芽灵在左下，不被标题/棋盘遮挡
+    sprout = art('actors/sprout-cheer.png').resize((270, 270), Image.LANCZOS)
+    im.alpha_composite(sprout, (150, 742))
     im = im.convert('RGB')
     im.save(os.path.join(OUT, 'banner-1920x1080.jpg'), quality=92)
-    # 方图
-    S = 1440
-    sq = make_backdrop(S, S)
-    tree2 = art('bg/tree-2048.webp')
-    tw = 900
-    th = int(tree2.height * tw / tree2.width)
-    sq.alpha_composite(tree2.resize((tw, th), Image.LANCZOS), ((S - tw) // 2 + 160, 120))
-    f_t2 = ImageFont.truetype(FONT_SERIF, 176)
-    put_glow_text(sq, (S // 2 - 110, 190), '年轮之森', f_t2, (255, 243, 207, 255), (38, 62, 48, 255), 10, glow=(255, 225, 150, 110))
-    d2 = ImageDraw.Draw(sq)
-    f_s2 = ImageFont.truetype(FONT_BOLD, 52)
-    sub2 = '2048 × 俄罗斯方块'
-    tw3 = d2.textlength(sub2, font=f_s2)
-    d2.rounded_rectangle((S / 2 - 110 - tw3 / 2 - 30, 310, S / 2 - 110 + tw3 / 2 + 30, 388), radius=39,
-                         fill=(43, 61, 51, 240), outline=(255, 233, 168, 255), width=5)
-    d2.text((S / 2 - 110, 349), sub2, font=f_s2, fill=(255, 233, 168, 255), anchor='mm')
-    tiles2 = [
-        (0, 7, 2), (1, 7, 4), (2, 7, 8), (3, 7, 16), (4, 7, 32), (5, 7, 64),
-        (0, 6, 128), (1, 6, 256), (2, 6, 512), (3, 6, 1024), (4, 6, 2048),
-        (2, 5, 64), (3, 5, 128), (4, 5, 256),
-    ]
-    draw_board(sq, S // 2, 900, 620, 870, tiles2)
-    spr2 = art('actors/sprout-cheer.png').resize((250, 250), Image.LANCZOS)
-    sq.alpha_composite(spr2, (90, 980))
-    sq = sq.convert('RGB')
-    sq.save(os.path.join(OUT, 'square-1440x1440.jpg'), quality=92)
-    # B站 Toy 封面 1200x900（用横版构图缩裁）
+    # B站 Toy 封面沿用横版缩裁
     toy = im.resize((1200, 675), Image.LANCZOS)
     toy_cover = Image.new('RGB', (1200, 900), (43, 61, 51))
     toy_cover.paste(toy, (0, 112))
-    toy_cover.save(os.path.join(OUT, 'toy-cover-1200x900.jpg'), quality=92)
+    toy_cover.save(os.path.join(OUT, 'toy-1200x900.jpg'), quality=92)
+
+    # ---------- 1:1 方图 ----------
+    S = 1440
+    sq = make_backdrop(S, S)
+    tree2 = art('bg/tree-2048.webp')
+    tw = 980
+    th = int(tree2.height * tw / tree2.width)
+    sq.alpha_composite(tree2.resize((tw, th), Image.LANCZOS), (S // 2 - tw // 2 + 260, 80))
+    f_t2 = ImageFont.truetype(FONT_SERIF, 132)
+    _plaque_text(sq, (S // 2, 176), '年轮之森', f_t2, 860, 208)
+    tiles2 = [
+        (0, 8, 4), (1, 8, 8), (2, 8, 16), (3, 8, 32), (4, 8, 64), (5, 8, 128),
+        (0, 7, 32), (1, 7, 64), (2, 7, 128), (3, 7, 256), (4, 7, 512), (5, 7, 1024),
+        (0, 6, 128), (1, 6, 256), (2, 6, 512), (3, 6, 1024), (4, 6, 2048),
+        (1, 5, 64), (2, 5, 128), (3, 5, 256), (4, 5, 512),
+        (2, 4, 16), (3, 4, 32),
+    ]
+    draw_board(sq, S // 2, 840, 620, 860, tiles2)
+    _draw_active_piece(sq, S // 2 - 260, 300, [(0, 0, 4), (0, 1, 8), (1, 1, 4), (2, 1, 8)], 76, angle=-5)
+    # 2048 高亮
+    gx2, gy2 = S // 2 - 620 // 2, 840 - 860 // 2
+    bx2, by2 = gx2 + int(620 * 0.065), gy2 + int(860 * 0.115)
+    gw2, gh2 = int(620 * 0.87), int(860 * 0.775)
+    tcx2 = bx2 + 4.5 * gw2 / 6
+    tcy2 = by2 + 6.5 * gh2 / 9
+    glow3 = Image.new('RGBA', (S, S), (0, 0, 0, 0))
+    ImageDraw.Draw(glow3).ellipse((tcx2 - 110, tcy2 - 110, tcx2 + 110, tcy2 + 110), fill=(255, 230, 150, 150))
+    glow3 = glow3.filter(ImageFilter.GaussianBlur(26))
+    sq.alpha_composite(glow3)
+    _sparkles(sq, tcx2, tcy2, 120, 16)
+    _petal_burst(sq, tcx2, tcy2, 180, 16, 9)
+    spr2 = art('actors/sprout-cheer.png').resize((240, 240), Image.LANCZOS)
+    sq.alpha_composite(spr2, (62, 840))
+    sq = sq.convert('RGB')
+    sq.save(os.path.join(OUT, 'square-1440x1440.jpg'), quality=92)
     print('banner/square/cover ok')
 
 def copy_screenshots():
@@ -274,7 +412,7 @@ def copy_screenshots():
         ('tree-390x844.png', 'shot-03-tree.png'),
         ('singlefile-win-390x844.png', 'shot-04-win.png'),
         ('singlefile-390x844.png', 'shot-05-board.png'),
-        ('hold-hint-320.png', 'shot-06-hold.png'),
+        ('hud-12345-390x844.png', 'shot-06-hold.png'),
     ]
     out = os.path.join(OUT, 'screenshots')
     os.makedirs(out, exist_ok=True)

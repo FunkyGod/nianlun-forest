@@ -100,21 +100,22 @@ function write(pathname, data) {
   fs.writeFileSync(pathname, data);
 }
 
-const ASSET_MANIFEST = JSON.stringify(Object.fromEntries(ART_KEYS.map((k) => [k, `./assets/art/${k}`])), null, 0);
+const COMMON_ART = path.join(PUB, 'common', 'art');
+const ART_MAP = JSON.parse(fs.readFileSync(path.join(PUB, 'common', 'art-map.json'), 'utf8'));
+const ASSET_MANIFEST = JSON.stringify(Object.fromEntries(ART_KEYS.map((k) => [k, `./assets/art/${ART_MAP[k]}`])), null, 0);
 
 // 通用多文件包骨架；返回 HTML
 function buildMultiFile(outDir, opts = {}) {
   fs.rmSync(outDir, { recursive: true, force: true });
   fs.mkdirSync(outDir, { recursive: true });
 
-  // 仅复制运行用到的 42 个素材
+  // 复制压缩后的运行素材（WebP）
   for (const key of ART_KEYS) {
-    const from = path.join(ART_DIR, key);
-    const to = path.join(outDir, 'assets', 'art', key);
+    const from = path.join(COMMON_ART, ART_MAP[key]);
+    const to = path.join(outDir, 'assets', 'art', ART_MAP[key]);
     fs.mkdirSync(path.dirname(to), { recursive: true });
     fs.copyFileSync(from, to);
   }
-  // 额外用到的 hud/bell? 目前 ART_KEYS 与 assets.js 一致；未用到的 icons 等不打包
 
   // CSS：Chrome 61 回退 + 可选 TapTap 安全区
   let css = fs.readFileSync(path.join(SRC, 'styles.css'), 'utf8');
@@ -288,7 +289,7 @@ function buildTapTapPlay() {
   const game = {
     title: '年轮之森',
     slug: 'nianlun-forest',
-    desc: '2048 × 俄罗斯方块：带数字的四格骨牌落下，同数相拥翻倍，满行开花留种子，把年轮合到 2048 唤醒眠树。',
+    desc: '2048×俄罗斯方块：同数合并翻倍，满行开花留种子，合到 2048 唤醒眠树。',
     category: 'puzzle',
     tags: ['益智', '数字', '休闲', '2048'],
     howto: LOCALE_META['zh-CN'].howto,
@@ -307,11 +308,11 @@ function buildTapTapPlay() {
     const pack = { _meta: { title: m.title, desc: m.desc, howto: m.howto, hint: m.hint, tags: m.tags }, ui: {} };
     write(path.join(out, 'locales', `${lang}.json`), JSON.stringify(pack, null, 2) + '\n');
   }
-  // 封面由 make-materials.py 生成后复制；若已存在则保留
-  const cover = path.join(PUB, 'materials', 'cover-600x800.jpg');
-  if (fs.existsSync(cover)) {
-    fs.copyFileSync(cover, path.join(out, 'cover.jpg'));
-  }
+  // 封面由 make-materials.py 生成后复制
+  const coverWebp = path.join(PUB, 'materials', 'cover-600x800.webp');
+  if (fs.existsSync(coverWebp)) fs.copyFileSync(coverWebp, path.join(out, 'cover.webp'));
+  const coverJpg = path.join(PUB, 'materials', 'cover-600x800.jpg');
+  if (fs.existsSync(coverJpg)) fs.copyFileSync(coverJpg, path.join(out, 'cover.jpg'));
   return out;
 }
 
@@ -326,6 +327,10 @@ function buildXhs() {
 function buildBilibiliToy() {
   const out = path.join(PUB, 'bilibili-toy');
   buildMultiFile(out);
+  for (const [src, dst] of [['toy-1200x900.jpg', 'cover.jpg'], ['icon-512.png', 'icon.png']]) {
+    const f = path.join(PUB, 'materials', src);
+    if (fs.existsSync(f)) fs.copyFileSync(f, path.join(out, dst));
+  }
   return out;
 }
 
