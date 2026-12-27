@@ -136,3 +136,7 @@ PLAYWRIGHT_PATH="<playwright>" node tools/verify-adapter.mjs publish/bilibili-to
 - 抖音小站：task `7723700398922320666` 仍处理成功/已投稿（v0.0.1）。
 - TapTap Play、Cloudflare Pages 均 HTTP 200；B站 Toy：`toy_status` 仍 `logged_in=false`。
 - 至此《年轮之森》主要平台均已上线/发布；仅抖音小站审核结果需在创作者中心查看、B站 Toy 等官方白名单资格。
+
+### 2026-12-27 21:00（北京时间）回查
+
+- 各平台无变化：TapTap 开发者平台 `V-20261227` 仍在线，小红书已发布，抖音已投稿，TapTap Play/Cloudflare/GitHub 均 HTTP 200；B站 Toy 不发布。
