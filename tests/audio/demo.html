@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>年轮之森 · 音频试听台</title>
+<style>
+  :root { color-scheme: dark; --bg:#1c2a22; --panel:#263a2e; --panel2:#2f4637; --ink:#f5f1dc; --muted:#a9bfa8; --accent:#f4d98f; --line:#3c5243; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:radial-gradient(120% 80% at 50% 0%, #2f4a3a 0%, var(--bg) 60%); color:var(--ink); font:15px/1.5 "Nunito","PingFang SC","Microsoft YaHei",system-ui,sans-serif; min-height:100vh; }
+  main { max-width: 860px; margin: 0 auto; padding: 20px 16px 48px; }
+  h1 { font-size: 22px; margin: 8px 0 4px; letter-spacing: .04em; }
+  .sub { color: var(--muted); font-size: 13px; margin-bottom: 16px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin-bottom: 14px; }
+  .card h2 { font-size: 14px; color: var(--accent); margin: 0 0 10px; letter-spacing: .06em; font-weight: 700; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .row + .row { margin-top: 10px; }
+  button { font: inherit; color: #26301f; background: #f5f1dc; border: 0; border-radius: 10px; padding: 10px 14px; min-height: 42px; cursor: pointer; font-weight: 700; box-shadow: 0 3px 0 #b9b49a; transition: transform .06s, box-shadow .06s; }
+  button:active { transform: translateY(2px); box-shadow: 0 1px 0 #b9b49a; }
+  button.ghost { background: var(--panel2); color: var(--ink); box-shadow: 0 3px 0 #1d2c22; }
+  button.warn { background: #e09a52; }
+  label { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; }
+  select, input[type=range] { font: inherit; accent-color: var(--accent); }
+  select { background: var(--panel2); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; min-height: 40px; }
+  input[type=range] { width: 150px; }
+  #state { font: 12px/1.6 ui-monospace, Consolas, monospace; color: var(--muted); white-space: pre-wrap; word-break: break-all; }
+  .pill { display:inline-block; padding: 2px 8px; border-radius: 99px; background: var(--panel2); color: var(--accent); font-size: 12px; margin-left: 6px; }
+  .note { color: var(--muted); font-size: 12px; margin-top: 8px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>年轮之森 · 音频试听台</h1>
+  <div class="sub">全部为程序化 WebAudio 合成，无外部音频文件。首次点击页面任意位置即可解锁音频。</div>
+
+  <div class="card">
+    <h2>合并 / 连锁</h2>
+    <div class="row">
+      <label>数值
+        <select id="mergeValue">
+          <option>2</option><option>4</option><option>8</option><option>16</option><option>32</option>
+          <option selected>64</option><option>128</option><option>256</option><option>512</option><option>1024</option><option>2048</option>
+        </select>
+      </label>
+      <label>连锁波次（chainIndex，0 起始）
+        <select id="chainIndex">
+          <option value="0" selected>0 · 首波</option><option value="1">1 · 第二波</option>
+          <option value="2">2 · 第三波</option><option value="3">3 · 第四波</option><option value="4">4 · 第五波</option>
+        </select>
+      </label>
+      <button id="btnMerge">播放合并</button>
+      <button id="btnChain" class="ghost">模拟连锁 ×4</button>
+      <button id="btnMilestone" class="ghost">里程碑（当前数值）</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>操作与演出</h2>
+    <div class="row">
+      <button id="btnLock">锁定 playLock</button>
+      <button id="btnHard">硬降 playHardDrop</button>
+      <button id="btnSoft" class="ghost">软降 playSoftDrop</button>
+      <button id="btnHold" class="ghost">Hold playHold</button>
+      <button id="btnButton" class="ghost">按钮 playButton</button>
+    </div>
+    <div class="row">
+      <label>开花行数
+        <select id="bloomLines"><option value="1" selected>1 行</option><option value="2">2 行</option><option value="3">3 行</option><option value="4">4 行</option></select>
+      </label>
+      <button id="btnBloom">开花 playBloom</button>
+      <button id="btnSleep" class="warn">树眠 playSleep</button>
+      <button id="btnVictory" class="warn">千年轮 playVictory</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>风底噪</h2>
+    <div class="row">
+      <label>风级 <input id="windLevel" type="range" min="0" max="10" step="1" value="1"> <span id="windLabel" class="pill">1 级</span></label>
+      <button id="btnWind0" class="ghost">静风 0</button>
+      <button id="btnWind8" class="ghost">警告 8</button>
+      <button id="btnWindRestore" class="ghost">恢复 1</button>
+    </div>
+    <div class="note">风级 1 = 林间微风；8 = 云线警告；0 = 静风。树眠会把风声压低，下一次设置风级时恢复。</div>
+  </div>
+
+  <div class="card">
+    <h2>音量 / 开关 / 状态</h2>
+    <div class="row">
+      <label>总音量 <input id="volMaster" type="range" min="0" max="1" step="0.05" value="0.8"></label>
+      <label>音效 <input id="volSfx" type="range" min="0" max="1" step="0.05" value="0.9"></label>
+      <label>音乐/风 <input id="volMusic" type="range" min="0" max="1" step="0.05" value="0.6"></label>
+    </div>
+    <div class="row">
+      <button id="btnMute" class="ghost">静音</button>
+      <button id="btnSfx" class="ghost">音效：开</button>
+      <button id="btnMusic" class="ghost">音乐：开</button>
+      <button id="btnPause" class="ghost">暂停</button>
+      <button id="btnQuality" class="ghost">音质：自动</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>实时状态 getState()</h2>
+    <div id="state">点击页面任意位置解锁音频…</div>
+  </div>
+</main>
+
+<script type="module">
+import audio from '/src/audio/index.js';
+
+const $ = (id) => document.getElementById(id);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+audio.init();
+let paused = false;
+let qualityMode = 'auto';
+
+window.addEventListener('pointerdown', () => audio.unlock(), { once: false, passive: true });
+window.addEventListener('keydown', () => audio.unlock(), { passive: true });
+
+async function unlocked() {
+  if (!audio.isUnlocked()) await audio.unlock();
+}
+
+$('btnMerge').addEventListener('click', async () => {
+  await unlocked();
+  audio.playMerge(Number($('mergeValue').value), Number($('chainIndex').value));
+});
+
+$('btnChain').addEventListener('click', async () => {
+  await unlocked();
+  for (let i = 0; i < 4; i++) {
+    audio.playMerge(Number($('mergeValue').value), i);
+    await sleep(160);
+  }
+});
+
+$('btnMilestone').addEventListener('click', async () => {
+  await unlocked();
+  audio.playMilestone(Number($('mergeValue').value));
+});
+
+$('btnLock').addEventListener('click', async () => { await unlocked(); audio.playLock(); });
+$('btnHard').addEventListener('click', async () => { await unlocked(); audio.playHardDrop(); });
+$('btnSoft').addEventListener('click', async () => { await unlocked(); audio.playSoftDrop(); });
+$('btnHold').addEventListener('click', async () => { await unlocked(); audio.playHold(); });
+$('btnButton').addEventListener('click', async () => { await unlocked(); audio.playButton(); });
+$('btnBloom').addEventListener('click', async () => { await unlocked(); audio.playBloom(Number($('bloomLines').value)); });
+$('btnSleep').addEventListener('click', async () => { await unlocked(); audio.playSleep(); });
+$('btnVictory').addEventListener('click', async () => { await unlocked(); audio.playVictory(); });
+
+const wind = $('windLevel');
+function applyWind() {
+  const lv = Number(wind.value);
+  $('windLabel').textContent = lv + ' 级';
+  audio.setWindLevel(lv);
+}
+wind.addEventListener('input', applyWind);
+$('btnWind0').addEventListener('click', async () => { await unlocked(); wind.value = 0; applyWind(); });
+$('btnWind8').addEventListener('click', async () => { await unlocked(); wind.value = 8; applyWind(); });
+$('btnWindRestore').addEventListener('click', async () => { await unlocked(); wind.value = 1; applyWind(); });
+
+$('volMaster').addEventListener('input', (e) => audio.setVolume(Number(e.target.value)));
+$('volSfx').addEventListener('input', (e) => audio.setVolumes({ sfx: Number(e.target.value) }));
+$('volMusic').addEventListener('input', (e) => audio.setVolumes({ music: Number(e.target.value) }));
+
+function refreshToggles() {
+  const st = audio.getState();
+  $('btnMute').textContent = st.muted ? '取消静音' : '静音';
+  $('btnSfx').textContent = '音效：' + (st.sfxEnabled ? '开' : '关');
+  $('btnMusic').textContent = '音乐：' + (st.musicEnabled ? '开' : '关');
+  $('btnPause').textContent = paused ? '恢复' : '暂停';
+  $('btnQuality').textContent = '音质：' + ({ auto: '自动', low: '低端机', high: '完整' }[qualityMode]) + (qualityMode === 'auto' ? (st.lowPower ? '（低）' : '（高）') : '');
+}
+
+$('btnMute').addEventListener('click', () => { audio.toggleMuted(); refreshToggles(); });
+$('btnSfx').addEventListener('click', () => { audio.setSfxEnabled(!audio.getState().sfxEnabled); refreshToggles(); });
+$('btnMusic').addEventListener('click', () => { audio.setMusicEnabled(!audio.getState().musicEnabled); refreshToggles(); });
+$('btnPause').addEventListener('click', () => {
+  paused = !paused;
+  if (paused) audio.pause(); else audio.resume();
+  refreshToggles();
+});
+$('btnQuality').addEventListener('click', () => {
+  qualityMode = qualityMode === 'auto' ? 'low' : qualityMode === 'low' ? 'high' : 'auto';
+  audio.setQuality(qualityMode);
+  refreshToggles();
+});
+
+function renderState() {
+  const st = audio.getState();
+  $('state').textContent = JSON.stringify(st, null, 2);
+  refreshToggles();
+}
+setInterval(renderState, 400);
+renderState();
+</script>
+</body>
+</html>

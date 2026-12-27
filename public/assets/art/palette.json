@@ -1,0 +1,74 @@
+{
+  "2": {
+    "fill": "#F5F1DC",
+    "text": "#26301F",
+    "stroke": null,
+    "ratio": 12.13
+  },
+  "4": {
+    "fill": "#E3EFC7",
+    "text": "#26301F",
+    "stroke": null,
+    "ratio": 11.43
+  },
+  "8": {
+    "fill": "#C8E6A6",
+    "text": "#1F2A18",
+    "stroke": null,
+    "ratio": 10.93
+  },
+  "16": {
+    "fill": "#A6D68F",
+    "text": "#1A2614",
+    "stroke": null,
+    "ratio": 9.49
+  },
+  "32": {
+    "fill": "#F4D98F",
+    "text": "#33270F",
+    "stroke": null,
+    "ratio": 10.55
+  },
+  "64": {
+    "fill": "#EDB866",
+    "text": "#33240D",
+    "stroke": null,
+    "ratio": 8.33
+  },
+  "128": {
+    "fill": "#E09A52",
+    "text": "#2A1C0A",
+    "stroke": null,
+    "ratio": 7.02
+  },
+  "256": {
+    "fill": "#B5523A",
+    "text": "#FFF7E2",
+    "stroke": "#3A1F12",
+    "ratio": 4.64
+  },
+  "512": {
+    "fill": "#A65468",
+    "text": "#FFF7E2",
+    "stroke": "#33151F",
+    "ratio": 4.81
+  },
+  "1024": {
+    "fill": "#7A4E86",
+    "text": "#FFF7E2",
+    "stroke": "#2A1833",
+    "ratio": 6.03
+  },
+  "2048": {
+    "fill": "#F2DE9A",
+    "text": "#3A2A10",
+    "stroke": null,
+    "ratio": 10.33
+  },
+  "4096": {
+    "fill": "#2F4A44",
+    "text": "#FFF7E2",
+    "stroke": "#16231F",
+    "ratio": 9
+  }
+}

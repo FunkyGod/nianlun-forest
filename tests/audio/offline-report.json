@@ -1,0 +1,276 @@
+{
+  "merge_2": {
+    "peak": 0.3473,
+    "rms": 0.06129,
+    "dur": 0.8
+  },
+  "merge_32": {
+    "peak": 0.3155,
+    "rms": 0.04954,
+    "dur": 0.8
+  },
+  "merge_2048": {
+    "peak": 0.2686,
+    "rms": 0.03306,
+    "dur": 0.8
+  },
+  "merge_chain3": {
+    "peak": 0.4456,
+    "rms": 0.05481,
+    "dur": 1.2
+  },
+  "bloom_1": {
+    "peak": 0.3938,
+    "rms": 0.05199,
+    "dur": 1.4
+  },
+  "bloom_3": {
+    "peak": 0.4532,
+    "rms": 0.05505,
+    "dur": 1.4
+  },
+  "lock": {
+    "peak": 0.1747,
+    "rms": 0.01531,
+    "dur": 0.4
+  },
+  "hardDrop": {
+    "peak": 0.3341,
+    "rms": 0.04021,
+    "dur": 0.5
+  },
+  "softDrop": {
+    "peak": 0.038,
+    "rms": 0.00202,
+    "dur": 0.2
+  },
+  "sleep": {
+    "peak": 0.4593,
+    "rms": 0.06227,
+    "dur": 2.6
+  },
+  "victory": {
+    "peak": 0.4818,
+    "rms": 0.12323,
+    "dur": 3.6
+  },
+  "milestone_128": {
+    "peak": 0.5926,
+    "rms": 0.0783,
+    "dur": 1.2
+  },
+  "milestone_2048": {
+    "peak": 0.5935,
+    "rms": 0.07824,
+    "dur": 1.2
+  },
+  "hold": {
+    "peak": 0.3259,
+    "rms": 0.03782,
+    "dur": 0.6
+  },
+  "button": {
+    "peak": 0.0793,
+    "rms": 0.0057,
+    "dur": 0.3
+  },
+  "low_bloom": {
+    "peak": 0.3743,
+    "rms": 0.05146,
+    "dur": 1.4
+  },
+  "low_victory": {
+    "peak": 0.4056,
+    "rms": 0.11283,
+    "dur": 3.6
+  },
+  "low_merge": {
+    "peak": 0.4303,
+    "rms": 0.06246,
+    "dur": 0.8
+  },
+  "wind_0": {
+    "peak": 0,
+    "rms": 0,
+    "dur": 2.5
+  },
+  "wind_1": {
+    "peak": 0.0804,
+    "rms": 0.01975,
+    "dur": 2.5
+  },
+  "wind_4": {
+    "peak": 0.18,
+    "rms": 0.04257,
+    "dur": 2.5
+  },
+  "wind_8": {
+    "peak": 0.3402,
+    "rms": 0.07935,
+    "dur": 2.5
+  },
+  "wind_10": {
+    "peak": 0.4237,
+    "rms": 0.09931,
+    "dur": 2.5
+  },
+  "mapping": {
+    "2": {
+      "idx": 0,
+      "midi": 60,
+      "freq": 261.63
+    },
+    "4": {
+      "idx": 1,
+      "midi": 62,
+      "freq": 293.66
+    },
+    "8": {
+      "idx": 2,
+      "midi": 64,
+      "freq": 329.63
+    },
+    "16": {
+      "idx": 3,
+      "midi": 67,
+      "freq": 392
+    },
+    "32": {
+      "idx": 4,
+      "midi": 69,
+      "freq": 440
+    },
+    "64": {
+      "idx": 5,
+      "midi": 72,
+      "freq": 523.25
+    },
+    "128": {
+      "idx": 6,
+      "midi": 74,
+      "freq": 587.33
+    },
+    "256": {
+      "idx": 7,
+      "midi": 76,
+      "freq": 659.26
+    },
+    "512": {
+      "idx": 8,
+      "midi": 79,
+      "freq": 783.99
+    },
+    "1024": {
+      "idx": 9,
+      "midi": 81,
+      "freq": 880
+    },
+    "2048": {
+      "idx": 10,
+      "midi": 84,
+      "freq": 1046.5
+    }
+  },
+  "pitch": {
+    "2": {
+      "freq": 261.6,
+      "vsSemitone": 8.4,
+      "vsTone": 17
+    },
+    "4": {
+      "freq": 293.7,
+      "vsSemitone": 9.3,
+      "vsTone": 18.8
+    },
+    "8": {
+      "freq": 329.6,
+      "vsSemitone": 9.9,
+      "vsTone": 19.9
+    },
+    "16": {
+      "freq": 392,
+      "vsSemitone": 11.1,
+      "vsTone": 21.5
+    },
+    "32": {
+      "freq": 440,
+      "vsSemitone": 12.2,
+      "vsTone": 23.9
+    },
+    "64": {
+      "freq": 523.3,
+      "vsSemitone": 13.5,
+      "vsTone": 26.5
+    },
+    "128": {
+      "freq": 587.3,
+      "vsSemitone": 14.3,
+      "vsTone": 27.9
+    },
+    "256": {
+      "freq": 659.3,
+      "vsSemitone": 15,
+      "vsTone": 29.4
+    },
+    "512": {
+      "freq": 784,
+      "vsSemitone": 16.7,
+      "vsTone": 33.3
+    },
+    "1024": {
+      "freq": 880,
+      "vsSemitone": 17.1,
+      "vsTone": 33.9
+    },
+    "2048": {
+      "freq": 1046.5,
+      "vsSemitone": 18.8,
+      "vsTone": 37.6
+    }
+  },
+  "limits_low": {
+    "ok": 40,
+    "activeVoices": 4,
+    "activeNodes": 64,
+    "maxVoices": 10,
+    "maxNodes": 64,
+    "within": true
+  },
+  "muted_blocks": true,
+  "sfx_off_still_wind": true,
+  "volumes": {
+    "master": 0.5,
+    "sfx": 0.4,
+    "music": 0.3
+  },
+  "state": {
+    "supported": true,
+    "unlocked": true,
+    "contextState": "suspended",
+    "muted": false,
+    "master": 0.5,
+    "sfx": 0.4,
+    "music": 0.3,
+    "sfxEnabled": true,
+    "musicEnabled": true,
+    "windLevel": 2,
+    "quality": "low",
+    "lowPower": true,
+    "activeVoices": 4,
+    "activeNodes": 64,
+    "maxVoices": 10,
+    "maxNodes": 64,
+    "paused": false,
+    "hiddenPaused": false
+  },
+  "limits_high": {
+    "ok": 60,
+    "activeVoices": 6,
+    "activeNodes": 144,
+    "maxVoices": 24,
+    "maxNodes": 160,
+    "within": true
+  },
+  "paused_blocks": true,
+  "resumed_allows": true
+}

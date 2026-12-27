@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><title>audio-runtime-test</title></head>
+<body>
+<pre id="out">running</pre>
+<script>
+window.addEventListener('error', (e) => {
+  window.__ERROR__ = 'ERR ' + (e.message || e.error) + ' @' + e.filename + ':' + e.lineno;
+});
+window.addEventListener('unhandledrejection', (e) => {
+  window.__ERROR__ = 'REJ ' + (e.reason && (e.reason.stack || e.reason.message || e.reason));
+});
+</script>
+<script type="module">
+import { ForestAudio } from '/src/audio/index.js';
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const R = {};
+try {
+  const a = new ForestAudio({ persist: false, settings: { master: 0.8, sfx: 0.9, music: 0.6 } });
+  R.supported = a.isSupported();
+  a.init();
+  R.beforeUnlock = { unlocked: a.isUnlocked(), state: a.ctx && a.ctx.state, master: a.masterGain ? +a.masterGain.gain.value.toFixed(3) : null };
+
+  // 首次手势自动解锁（模块自带的 pointerdown 监听）
+  window.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+  await sleep(350);
+  R.afterGesture = { unlocked: a.isUnlocked(), state: a.ctx && a.ctx.state, master: +a.masterGain.gain.value.toFixed(3) };
+
+  // 逐个触发所有事件
+  const calls = [];
+  calls.push(['merge2', a.playMerge(2, 0)]);
+  calls.push(['merge2048', a.playMerge(2048, 0)]);
+  calls.push(['mergeChain2', a.playMerge(64, 2)]);
+  calls.push(['bloom1', a.playBloom(1)]);
+  await sleep(40);
+  calls.push(['bloom2', a.playBloom(2)]);
+  await sleep(40);
+  calls.push(['lock', a.playLock()]);
+  await sleep(40);
+  calls.push(['hardDrop', a.playHardDrop()]);
+  await sleep(40);
+  calls.push(['softDrop', a.playSoftDrop()]);
+  await sleep(60);
+  calls.push(['softDrop2', a.playSoftDrop()]);
+  await sleep(60);
+  calls.push(['milestone', a.playMilestone(128)]);
+  await sleep(150);
+  calls.push(['sleep', a.playSleep()]);
+  await sleep(350);
+  calls.push(['victory', a.playVictory()]);
+  R.calls = calls;
+  await sleep(150);
+  R.voicesDuring = a.getState().activeVoices;
+  R.nodesDuring = a.getState().activeNodes;
+
+  // 连点压力：同时触发 100 次合并
+  for (let i = 0; i < 100; i++) a.playMerge(2 + (i % 5), i % 4);
+  const st = a.getState();
+  R.afterSpam = {
+    activeVoices: st.activeVoices,
+    activeNodes: st.activeNodes,
+    maxVoices: st.maxVoices,
+    maxNodes: st.maxNodes,
+    within: st.activeVoices <= st.maxVoices && st.activeNodes <= st.maxNodes,
+  };
+  await sleep(4300);
+  R.afterCleanup = { activeVoices: a.getState().activeVoices, activeNodes: a.getState().activeNodes };
+
+  // 风级
+  a.setWindLevel(1);
+  await sleep(900);
+  R.wind1 = { low: +a.windLowGain.gain.value.toFixed(3), high: +a.windHighGain.gain.value.toFixed(3) };
+  a.setWindLevel(8);
+  await sleep(1200);
+  R.wind8 = { low: +a.windLowGain.gain.value.toFixed(3), high: +a.windHighGain.gain.value.toFixed(3) };
+  a.setWindLevel(0);
+  await sleep(900);
+  R.wind0 = { levelGain: +a.windLevelGain.gain.value.toFixed(3) };
+
+  // 暂停 / 恢复
+  a.pause();
+  await sleep(350);
+  R.paused = { state: a.ctx.state, master: +a.masterGain.gain.value.toFixed(4), playBlocked: a.playMerge(4, 0) === false };
+  a.resume();
+  await sleep(450);
+  R.resumed = { state: a.ctx.state, master: +a.masterGain.gain.value.toFixed(3), playWorks: a.playMerge(4, 0) === true };
+
+  // 页面隐藏 / 可见
+  let fakeHidden = true;
+  Object.defineProperty(document, 'hidden', { configurable: true, get: () => fakeHidden });
+  document.dispatchEvent(new Event('visibilitychange'));
+  await sleep(350);
+  R.hidden = { state: a.ctx.state, master: +a.masterGain.gain.value.toFixed(4), playBlocked: a.playMerge(4, 0) === false };
+  fakeHidden = false;
+  document.dispatchEvent(new Event('visibilitychange'));
+  await sleep(450);
+  R.visible = { state: a.ctx.state, master: +a.masterGain.gain.value.toFixed(3), playWorks: a.playMerge(4, 0) === true };
+
+  // 静音
+  a.setMuted(true);
+  await sleep(350);
+  R.muted = { state: a.ctx.state, master: +a.masterGain.gain.value.toFixed(4), playBlocked: a.playMerge(4, 0) === false };
+  a.setMuted(false);
+  await sleep(450);
+  R.unmuted = { state: a.ctx.state, master: +a.masterGain.gain.value.toFixed(3) };
+
+  // 总线开关
+  R.busBefore = { state: a.ctx.state, sfx: +a.sfxBus.gain.value.toFixed(3), music: +a.musicBus.gain.value.toFixed(3), enabled: a.getState().sfxEnabled };
+  a.setVolumes({ sfx: 0.5, music: 0.2 });
+  R.busSync = { sfx: +a.sfxBus.gain.value.toFixed(3), music: +a.musicBus.gain.value.toFixed(3), settings: a.getVolume() };
+  await sleep(200);
+  R.bus = { sfx: +a.sfxBus.gain.value.toFixed(3), music: +a.musicBus.gain.value.toFixed(3), settings: a.getVolume() };
+  a.setSfxEnabled(false);
+  a.setMusicEnabled(false);
+  await sleep(200);
+  R.busOff = { sfx: +a.sfxBus.gain.value.toFixed(3), music: +a.musicBus.gain.value.toFixed(3) };
+  a.setSfxEnabled(true);
+  a.setMusicEnabled(true);
+  await sleep(200);
+  R.busOn = { sfx: +a.sfxBus.gain.value.toFixed(3), music: +a.musicBus.gain.value.toFixed(3) };
+
+  a.destroy();
+
+  // 兼容层 AudioEngine（旧接口）
+  const { AudioEngine } = await import('/src/audio/audio.js');
+  const ae = new AudioEngine();
+  R.adapter = { supported: ae.supported, state: ae.state, unlock: ae.unlock() };
+  await sleep(350);
+  R.adapter.unlocked = ae.unlocked;
+  R.adapter.calls = [ae.playMerge(64, 2)];
+  await sleep(50);
+  R.adapter.calls.push(ae.playBloom(2));
+  await sleep(50);
+  R.adapter.calls.push(ae.playLock());
+  await sleep(50);
+  R.adapter.calls.push(ae.playHardDrop());
+  await sleep(50);
+  R.adapter.calls.push(ae.playSoftDrop());
+  await sleep(50);
+  R.adapter.calls.push(ae.playHold());
+  await sleep(50);
+  R.adapter.calls.push(ae.playButton());
+  await sleep(50);
+  R.adapter.calls.push(ae.playMilestone(512));
+  await sleep(150);
+  R.adapter.calls.push(ae.playSleep());
+  await sleep(350);
+  R.adapter.calls.push(ae.playWin());
+  ae.setLevel(6);
+  ae.setSfx(true);
+  ae.setMusic(true);
+  ae.setMuted(false);
+  ae.setPaused(false);
+  ae.handleVisibility(false);
+  await sleep(120);
+  R.adapter.props = { muted: ae.muted, volume: ae.volume, level: ae.level, sfxOn: ae.sfxOn, musicOn: ae.musicOn, voices: ae.voices, state: ae.state };
+  R.adapter.final = ae.getState();
+  await sleep(3800);
+  R.adapter.afterCleanup = { activeVoices: ae.getState().activeVoices, activeNodes: ae.getState().activeNodes };
+
+  // 模拟 main.js 树眠流程：playSleep() 后立刻 setPaused(true) —— 应让低铃播完再挂起
+  const sleepOk = ae.playSleep();
+  ae.setPaused(true);
+  await sleep(450);
+  R.adapter.sleepPause = { sleepOk, state: ae.state, voices: ae.voices };
+  // 重开一局：setPaused(false) 取消延迟挂起、淡出树眠尾巴并恢复风级
+  ae.setPaused(false);
+  ae.setLevel(1);
+  await sleep(300);
+  R.adapter.sleepRestart = { state: ae.state, voices: ae.voices, level: ae.level };
+  // 普通暂停应立刻挂起
+  ae.setPaused(true);
+  await sleep(350);
+  R.adapter.normalPause = { state: ae.state };
+  ae.setPaused(false);
+  await sleep(350);
+  R.adapter.normalResume = { state: ae.state };
+  ae.destroy();
+
+  // 设置持久化
+  localStorage.removeItem('nianlun.forest.audio.v1');
+  const p1 = new ForestAudio({ persist: true });
+  p1.setVolume(0.35);
+  p1.setMuted(true);
+  p1.setMusicEnabled(false);
+  const p2 = new ForestAudio({ persist: true });
+  R.persist = { master: p2.getVolume().master, muted: p2.isMuted(), musicEnabled: p2.getState().musicEnabled };
+  localStorage.removeItem('nianlun.forest.audio.v1');
+  p1.destroy();
+  p2.destroy();
+
+  R.done = true;
+  window.__RESULT__ = R;
+  document.getElementById('out').textContent = JSON.stringify(R, null, 2);
+} catch (e) {
+  window.__ERROR__ = 'CATCH ' + (e.stack || e.message || e);
+}
+</script>
+</body>
+</html>

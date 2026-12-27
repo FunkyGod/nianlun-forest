@@ -1,0 +1,277 @@
+{
+  "tiles/2.png": {
+    "w": 160,
+    "h": 160,
+    "bytes": 5102
+  },
+  "tiles/4.png": {
+    "w": 160,
+    "h": 160,
+    "bytes": 5356
+  },
+  "tiles/8.png": {
+    "w": 160,
+    "h": 160,
+    "bytes": 5393
+  },
+  "tiles/16.png": {
+    "w": 160,
+    "h": 160,
+    "bytes": 5235
+  },
+  "tiles/32.png": {
+    "w": 160,
+    "h": 160,
+    "bytes": 5363
+  },
+  "tiles/64.png": {
+    "w": 160,
+    "h": 160,
+    "bytes": 5213
+  },
+  "tiles/128.png": {
+    "w": 160,
+    "h": 160,
+    "bytes": 5485
+  },
+  "icons/128.png": {
+    "w": 128,
+    "h": 128,
+    "bytes": 11230
+  },
+  "tiles/256.png": {
+    "w": 160,
+    "h": 160,
+    "bytes": 5454
+  },
+  "icons/256.png": {
+    "w": 128,
+    "h": 128,
+    "bytes": 10927
+  },
+  "tiles/512.png": {
+    "w": 160,
+    "h": 160,
+    "bytes": 5976
+  },
+  "icons/512.png": {
+    "w": 128,
+    "h": 128,
+    "bytes": 12776
+  },
+  "tiles/1024.png": {
+    "w": 160,
+    "h": 160,
+    "bytes": 5493
+  },
+  "icons/1024.png": {
+    "w": 128,
+    "h": 128,
+    "bytes": 11458
+  },
+  "tiles/2048.png": {
+    "w": 160,
+    "h": 160,
+    "bytes": 7246
+  },
+  "icons/2048.png": {
+    "w": 128,
+    "h": 128,
+    "bytes": 12285
+  },
+  "tiles/4096.png": {
+    "w": 160,
+    "h": 160,
+    "bytes": 5516
+  },
+  "actors/sprout-idle.png": {
+    "w": 256,
+    "h": 256,
+    "bytes": 28752
+  },
+  "actors/sprout-cheer.png": {
+    "w": 256,
+    "h": 256,
+    "bytes": 31559
+  },
+  "actors/sprout-sleep.png": {
+    "w": 256,
+    "h": 256,
+    "bytes": 32536
+  },
+  "actors/bird.png": {
+    "w": 256,
+    "h": 256,
+    "bytes": 21823
+  },
+  "fx/seed.png": {
+    "w": 128,
+    "h": 128,
+    "bytes": 9074
+  },
+  "fx/bud.png": {
+    "w": 128,
+    "h": 128,
+    "bytes": 7144
+  },
+  "fx/leaf.png": {
+    "w": 128,
+    "h": 128,
+    "bytes": 5553
+  },
+  "fx/petal.png": {
+    "w": 128,
+    "h": 128,
+    "bytes": 6054
+  },
+  "fx/dust.png": {
+    "w": 128,
+    "h": 128,
+    "bytes": 21722
+  },
+  "board/cell-a.png": {
+    "w": 128,
+    "h": 128,
+    "bytes": 482
+  },
+  "board/cell-b.png": {
+    "w": 128,
+    "h": 128,
+    "bytes": 485
+  },
+  "board/base.png": {
+    "w": 768,
+    "h": 1152,
+    "bytes": 7328
+  },
+  "board/frame.png": {
+    "w": 832,
+    "h": 1216,
+    "bytes": 87533
+  },
+  "hud/score.png": {
+    "w": 768,
+    "h": 144,
+    "bytes": 16556
+  },
+  "hud/hold.png": {
+    "w": 256,
+    "h": 192,
+    "bytes": 14460
+  },
+  "hud/next.png": {
+    "w": 576,
+    "h": 192,
+    "bytes": 16901
+  },
+  "hud/wind.png": {
+    "w": 160,
+    "h": 160,
+    "bytes": 13057
+  },
+  "hud/bell.png": {
+    "w": 160,
+    "h": 160,
+    "bytes": 6617
+  },
+  "hud/pause.png": {
+    "w": 160,
+    "h": 160,
+    "bytes": 13519
+  },
+  "hud/cloud.png": {
+    "w": 768,
+    "h": 56,
+    "bytes": 5981
+  },
+  "hud/danger.png": {
+    "w": 768,
+    "h": 56,
+    "bytes": 9486
+  },
+  "hud/key-left.png": {
+    "w": 160,
+    "h": 160,
+    "bytes": 9700
+  },
+  "hud/key-right.png": {
+    "w": 160,
+    "h": 160,
+    "bytes": 9663
+  },
+  "hud/key-rotate.png": {
+    "w": 160,
+    "h": 160,
+    "bytes": 10977
+  },
+  "hud/key-soft.png": {
+    "w": 160,
+    "h": 160,
+    "bytes": 9701
+  },
+  "hud/key-hard.png": {
+    "w": 160,
+    "h": 160,
+    "bytes": 11241
+  },
+  "hud/key-hold.png": {
+    "w": 160,
+    "h": 160,
+    "bytes": 10088
+  },
+  "icons/volume.png": {
+    "w": 128,
+    "h": 128,
+    "bytes": 3384
+  },
+  "icons/mute.png": {
+    "w": 128,
+    "h": 128,
+    "bytes": 2247
+  },
+  "icons/settings.png": {
+    "w": 128,
+    "h": 128,
+    "bytes": 3874
+  },
+  "bg/forest.webp": {
+    "w": 864,
+    "h": 1536,
+    "bytes": 142386
+  },
+  "bg/grass.webp": {
+    "w": 864,
+    "h": 1536,
+    "bytes": 128226
+  },
+  "bg/tree-0.webp": {
+    "w": 864,
+    "h": 768,
+    "bytes": 59294
+  },
+  "bg/tree-32.webp": {
+    "w": 864,
+    "h": 768,
+    "bytes": 120072
+  },
+  "bg/tree-128.webp": {
+    "w": 864,
+    "h": 768,
+    "bytes": 103866
+  },
+  "bg/tree-512.webp": {
+    "w": 864,
+    "h": 768,
+    "bytes": 121472
+  },
+  "bg/tree-2048.webp": {
+    "w": 864,
+    "h": 768,
+    "bytes": 143976
+  },
+  "bg/sky.webp": {
+    "w": 864,
+    "h": 1536,
+    "bytes": 275500
+  }
+}
