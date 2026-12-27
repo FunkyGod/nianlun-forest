@@ -10,7 +10,7 @@
 | 平台 | 状态 | 链接 / 编号 | 产物 | 备注 |
 | --- | --- | --- | --- | --- |
 | TapTap Play（社区版） | ✅ 已上线 | https://play.taptap.com/p/ejysfn-nianlun-forest （game id `u-y4ntmdsuwm`，code `ejysfn`，快照 `450f66819a9802056210`） | `publish/taptap-play/`（65 文件，1,310,454 B） | `check_game` passed（0 block；2 warn：`config.no_demo`、`code.local_storage` 静态扫描，运行时由 `tap-host-bridge.js` 的 feedStore shim 兜底）；首屏预下载估算 954,518 B（< 1 MiB 流畅目标）；`publish_game(public:true)` 成功，`status=live`；无头 390×844 / 320×568 全流程通过 |
-| TapTap 开发者平台 | ✅ 已提审·审核中 | app_id `1218011`，版本 `V-20261227`（version_id / audit_id `1602393`）；商店页 https://www.taptap.cn/app/1218011 ｜资料页 https://developer.taptap.cn/v3/588792/app/1218011/store/update | H5 包 `publish/taptap-platform/nianlun-forest-h5.zip`（1,124,464 B，65 条目，根目录 `nianlun-forest/index.html`，package/version id `1003762`） | 创建 → 上传 H5 → 绑定 main → 填资料/素材 → 预检通过 → 提审。前两次被驳回；针对最新驳回（实机录屏仅前 6–8 秒展示核心玩法、00:08 起为静止「树眠」结算界面）重录 31.5 秒全程连续对局实机视频 v3（videoId `6363607`，26 次真实落子、6 次满行开花，无结算界面），回填 `gameplay_demo_video` 后重新提审：`precheck` passed、`blockers=[]`，当前 `status=reviewing` |
+| TapTap 开发者平台 | ✅ 已上线 | app_id `1218011`，版本 `V-20261227`（version_id / audit_id `1602393`）；商店页 https://www.taptap.cn/app/1218011 （HTTP 200）｜资料页 https://developer.taptap.cn/v3/588792/app/1218011/store/update | H5 包 `publish/taptap-platform/nianlun-forest-h5.zip`（1,124,464 B，65 条目，根目录 `nianlun-forest/index.html`，package/version id `1003762`） | 创建 → 上传 H5 → 绑定 main → 填资料/素材 → 预检通过 → 提审。前两次被驳回；针对最新驳回（实机录屏仅前 6–8 秒展示核心玩法、00:08 起为静止「树眠」结算界面）重录 31.5 秒全程连续对局实机视频 v3（videoId `6363607`，26 次真实落子、6 次满行开花，无结算界面），回填 `gameplay_demo_video` 后重新提审（12:09）；2026-12-27 12:19:03 审核通过并自动发布上线（日志 `review_approved` + `published`，`status=online`「已上线」） |
 | 小红书小工具 | ✅ 已送审·审核中 | appId `6b3080e1261c1b00159ebffd`，v1.0.0，status `1`「审核中」，rejectReason 为空；预览 appId `6b307de7261c1b00159ebfc6`，二维码 `publish/xiaohongshu-publish/preview-qr.png` | `publish/nianlun-forest-xhs-1.0.0.zip`（859,911 B，47 文件，根目录 `index.html`）；适配目录 `publish/xiaohongshu/`（1,037,635 B） | `audit_artifact.py` PASS（0 error / 0 warning）；无头 390×844 / 320×568 全流程通过；用户扫码确认预览后已 `submit --confirm` 送审，回执 `status: submitted`，`status` 回查 `status=1` 审核中 |
 | 抖音小站 | ✅ 已投稿·审核中 | task_id `7723700398922320666`，app_id `tt0f5f79e29077dbdd21`，版本 `0.0.1`，作品页 https://creator.douyin.com/doubridge/?task_id=7723700398922320666 | 工程 `publish/douyin/`（76 文件，1,124,556 B）；最终 ZIP 5,096,569 B（sha256 `d60d91be164af337…`）；封面 `publish/materials/cover-900x1200.jpg`；首屏 `publish/douyin-verify/actions-final/dpr-1-feed-first-screen.png` | `check` 0 error / 7 warn；完整无头自检（DPR1+DPR2 双 DPR 操作 + Feed↔详情往返 + 独立详情冷启动）全部 passed；首屏样式校验 stage 3 通过；门户确认协议并点击「发布到抖音」，CLI `status` 回读 `publish_status=2`「已投稿」，`published_at=2026-12-27T03:17:13.237Z`；审核结果需在创作者中心「内容管理」查看（不以 published 字段推断审核通过） |
 | Cloudflare Pages | ✅ 已部署 | https://nianlun.funkygod.vip （自定义域）＋ https://nianlun-forest.pages.dev （默认域）；项目 `nianlun-forest`，部署 `0904ee22` / `02cf2d76`（文档提交自动重建） | 由 GitHub `FunkyGod/nianlun-forest` main 自动构建（`node tools/build-pages.mjs` → `dist/pages/index.html`） | CNAME `nianlun.funkygod.vip` → `nianlun-forest.pages.dev`（proxied）；部署 build/deploy success；Node fetch 与无头 Chrome 实测 HTTP 200、标题《年轮之森》、55 项素材、开始页正常、无控制台错误 |
@@ -115,8 +115,16 @@ PLAYWRIGHT_PATH="<playwright>" node tools/verify-adapter.mjs publish/bilibili-to
 
 ## 阻塞与用户需操作
 
-1. **TapTap 开发者平台**：`V-20261227` 审核中（宣传图 v3、实机视频 v3，videoId `6363607`，31.5s 全程连续真实对局）；若再次驳回，按 `get-version` 的 `status_reason` 修复后 `save-changes + precheck-review + submit-review --yes`。隐私/AI 声明/适龄 8+ 审核中。
+1. **TapTap 开发者平台**：已上线（`V-20261227`，2026-12-27 12:19 审核通过，商店页 https://www.taptap.cn/app/1218011 HTTP 200）。无需操作。
 2. **小红书小工具**：appId `6b3080e1261c1b00159ebffd` v1.0.0 审核中，`rejectReason` 为空；若驳回按原因修复后重新预览/送审。
 3. **抖音小站**：已投稿，审核结果在创作者中心「内容管理」查看；模拟器意见仅供参考，真机效果以抖音 App 为准；如需真机预览/调试可后续执行 `real-device-preview`。
 4. **B站 Toy**：等待官方 Toy CLI 白名单资格审核（申请帖此前已由甲流发布跟进任务提交：https://www.bilibili.com/opus/1286004068519510024 ），通过后再登录提审；本轮无需用户重复授权。
-5. TapTap Play、Cloudflare Pages、GitHub 均已上线可访问；小红书预览已由用户确认并送审。
+5. TapTap Play、TapTap 开发者平台、Cloudflare Pages、GitHub 均已上线可访问；小红书预览已由用户确认并送审。
+
+### 2026-12-27 15:00（北京时间）回查：TapTap 开发者平台已上线
+
+- TapTap 开发者平台：`get-version` 回读 app `1218011` 版本 `V-20261227`（version_id `1602393`）`status=online`「已上线」，日志 `review_approved` + `published` 时间 1798345143（北京时间 2026-12-27 12:19:03）；商店页 https://www.taptap.cn/app/1218011 HTTP 200。
+- 小红书小工具：appId `6b3080e1261c1b00159ebffd` 仍 v1.0.0 status=1「审核中」，rejectReason 为空。
+- 抖音小站：task `7723700398922320666` 仍处理成功/已投稿（v0.0.1），无新增驳回或异常。
+- TapTap Play https://play.taptap.com/p/ejysfn-nianlun-forest 、Cloudflare Pages https://nianlun.funkygod.vip 、GitHub https://github.com/FunkyGod/nianlun-forest 均正常（HTTP 200 / 仓库 HEAD `fc64f42`）。
+- B站 Toy：`toy_status` 仍 `logged_in=false`，待官方白名单资格。
