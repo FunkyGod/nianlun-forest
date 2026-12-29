@@ -10,7 +10,7 @@
 | 平台 | 状态 | 链接 / 编号 | 产物 | 备注 |
 | --- | --- | --- | --- | --- |
 | TapTap Play（社区版） | ✅ 已上线 | https://play.taptap.com/p/ejysfn-nianlun-forest （game id `u-y4ntmdsuwm`，code `ejysfn`，快照 `450f66819a9802056210`） | `publish/taptap-play/`（65 文件，1,310,454 B） | `check_game` passed（0 block；2 warn：`config.no_demo`、`code.local_storage` 静态扫描，运行时由 `tap-host-bridge.js` 的 feedStore shim 兜底）；首屏预下载估算 954,518 B（< 1 MiB 流畅目标）；`publish_game(public:true)` 成功，`status=live`；无头 390×844 / 320×568 全流程通过 |
-| TapTap 开发者平台 | ✅ 已上线 | app_id `1218011`，版本 `V-20261227`（version_id / audit_id `1602393`）；商店页 https://www.taptap.cn/app/1218011 （HTTP 200）｜资料页 https://developer.taptap.cn/v3/588792/app/1218011/store/update | H5 包 `publish/taptap-platform/nianlun-forest-h5.zip`（1,124,464 B，65 条目，根目录 `nianlun-forest/index.html`，package/version id `1003762`） | 创建 → 上传 H5 → 绑定 main → 填资料/素材 → 预检通过 → 提审。前两次被驳回；针对最新驳回（实机录屏仅前 6–8 秒展示核心玩法、00:08 起为静止「树眠」结算界面）重录 31.5 秒全程连续对局实机视频 v3（videoId `6363607`，26 次真实落子、6 次满行开花，无结算界面），回填 `gameplay_demo_video` 后重新提审（12:09）；2026-12-27 12:19:03 审核通过并自动发布上线（日志 `review_approved` + `published`，`status=online`「已上线」） |
+| TapTap 开发者平台 | ✅ 已上线（`V-20261227`）＋🚧 `V-20261229` 审核中（激励视频） | app_id `1218011`，线上版本 `V-20261227`（version_id / audit_id `1602393`）；新版本 `V-20261229`（version_id / audit_id `1639195`，审核中）；商店页 https://www.taptap.cn/app/1218011 ｜资料页 https://developer.taptap.cn/v3/588792/app/1218011/store/update | 线上 H5 包 `V-20261227`：`publish/taptap-platform/archive/nianlun-forest-h5-V-20261227.zip`（1,124,464 B，sha256 `980b4047…`）；新 H5 包 `publish/taptap-platform/nianlun-forest-h5.zip`（864,957 B，48 条目，sha256 `d114b756…`，根目录 `nianlun-forest/index.html`，H5 版本 `1055605`） | 2026-12-27 已上线（`V-20261227`）。2026-12-29 接入 TapTap H5 激励视频：新草稿 `V-20261229`（基于 `1602393`）、上传并绑定新 H5 包 `1055605`、`miniapp_ad_enabled` 由 `false` 置为 `true` 并回读确认、预检 `passed`、`submit-review --yes` 成功（`audit_id=1639195`，`status=reviewing`「审核中」）。线上 `V-20261227` 仍是旧包（不含广告），新版本上线前广告不生效、无收益 |
 | 小红书小工具 | ✅ 已发布 | appId `6b3080e1261c1b00159ebffd`，v1.0.0，status `2`「已发布」，rejectReason 为空；预览 appId `6b307de7261c1b00159ebfc6`，二维码 `publish/xiaohongshu-publish/preview-qr.png` | `publish/nianlun-forest-xhs-1.0.0.zip`（859,911 B，47 文件，根目录 `index.html`）；适配目录 `publish/xiaohongshu/`（1,037,635 B） | `audit_artifact.py` PASS（0 error / 0 warning）；无头 390×844 / 320×568 全流程通过；用户扫码确认预览后已 `submit --confirm` 送审，回执 `status: submitted`，`status` 回查 `status=1` 审核中 |
 | 抖音小站 | ✅ 已投稿·审核中 | task_id `7723700398922320666`，app_id `tt0f5f79e29077dbdd21`，版本 `0.0.1`，作品页 https://creator.douyin.com/doubridge/?task_id=7723700398922320666 | 工程 `publish/douyin/`（76 文件，1,124,556 B）；最终 ZIP 5,096,569 B（sha256 `d60d91be164af337…`）；封面 `publish/materials/cover-900x1200.jpg`；首屏 `publish/douyin-verify/actions-final/dpr-1-feed-first-screen.png` | `check` 0 error / 7 warn；完整无头自检（DPR1+DPR2 双 DPR 操作 + Feed↔详情往返 + 独立详情冷启动）全部 passed；首屏样式校验 stage 3 通过；门户确认协议并点击「发布到抖音」，CLI `status` 回读 `publish_status=2`「已投稿」，`published_at=2026-12-27T03:17:13.237Z`；审核结果需在创作者中心「内容管理」查看（不以 published 字段推断审核通过） |
 | Cloudflare Pages | ✅ 已部署 | https://nianlun.funkygod.vip （自定义域）＋ https://nianlun-forest.pages.dev （默认域）；项目 `nianlun-forest`，部署 `0904ee22` / `02cf2d76`（文档提交自动重建） | 由 GitHub `FunkyGod/nianlun-forest` main 自动构建（`node tools/build-pages.mjs` → `dist/pages/index.html`） | CNAME `nianlun.funkygod.vip` → `nianlun-forest.pages.dev`（proxied）；部署 build/deploy success；Node fetch 与无头 Chrome 实测 HTTP 200、标题《年轮之森》、55 项素材、开始页正常、无控制台错误 |
@@ -66,6 +66,31 @@ PLAYWRIGHT_PATH="<playwright>" node tools/verify-adapter.mjs publish/bilibili-to
   4. 重新提交：`submit-review --yes`（idempotency-key `nianlun-review-v3-20261227`）→ `audit_id=1602393`、`status=reviewing`、`version_id=1602393`；`get-version` 回读 `V-20261227` 为「审核中」。
   5. 第二轮审核（2026-12-27 11:34:38 驳回，review_rejected `updated_time=1798342478`）：仅指出实机录屏问题——「仅前约 6 至 8 秒（00:00-00:06）展示了核心玩法过程，00:08 起至视频结尾（00:22）均为静止的『树眠』结算界面，核心玩法展示总时长不足 10 秒。请补充更多实际游玩操作画面后再提交。」（宣传图问题已通过）。
   6. 2026-12-27 修复重录并第三次提审：用 `tools/record-gameplay.mjs` + `tools/gameplay-bot.mjs` 重录 v3 实机视频（31.5s，全程连续真实对局，0–5s 内即展示落子/合并/开花，无结算界面，详见上）；`upload-video --scene gameplay_demo_video` 得到新 videoId `6363607`；`save-changes` 仅回填 `gameplay_demo_video`（expected `6363079` → value `6363607`，`stale:[]`，`updated_fields` 仅该字段；未重传包体与宣传图），回读确认 `gameplay_demo_video=6363607`、`banner_4`/`square_promo_image` 未变。`precheck-review` → `preaudit_status=passed`、`preaudit_passed=true`、`blockers=[]`、无新增 PREAUDIT 提示（warnings 仅历史 `AUDIT_REJECTED` 与 `QUALIFICATION_FACTS_UNCONFIRMED`）；`prepare-review-snapshot` → `status=ready`、`revision=1602393`；`submit-review --yes`（idempotency-key `nianlun-review-v4-20261227`，`release_schedule=immediate`）→ `audit_id=1602393`、`status=reviewing`、`version_id=1602393`；`get-version` 回读 `V-20261227` 为「审核中」（最新 `review_submitted` `updated_time=1798344565` = 2026-12-27 12:09:25 北京时间）。
+
+#### TapTap 开发者平台 H5 激励视频接入（2026-12-29）
+
+- 官方依据：`taptap-cli development docs ads`、`development docs /dev/tutorial/open-capabilities/ad/rewarded-video-ad/`、`development integrate ads --check --app-id 1218011 --dev-id 588792`、`development template ad-manager --app-id 1218011 --dev-id 588792 --runtime h5`。
+  - 广告配置：`status=active`，`app_id=1218011`，`screen_orientation=1`（竖屏），`selected_space_id=1065042`，`ad_spaces`：`1065044`（横屏 0）/ `1065042`（竖屏 1）；`can_generate_code=true`。
+  - 官方要求与模板：H5 无需在代码外单独传 `adUnitId`，由模板按 `spaceId=1065042` / `orientation=portrait` 创建单例；点击后先 `load()` 再 `show()`；仅 `onClose(res.isEnded === true)` 发奖；`onError` / `load` / `show` 失败需静默降级不阻塞游戏；错误码用 `Number(err.errCode ?? err.errno)` 兼容 iOS 字符串。
+- 代码与入口（仅 TapTap 开发者平台 H5 包）：`tools/tap-reward-ad.js` 在 `tools/build-adapters.mjs` 中只打进 `publish/taptap-platform-h5/` → `publish/taptap-platform/nianlun-forest-h5.zip`；`publish/taptap-play/`、小红书、B站 Toy、根目录主版本与 `dist/`、`src/` 均不含广告。
+  - 入口：游戏开始/暂停/结算等主弹层底部的可选「🎁 每日林礼 · 看视频领年轮印记」按钮；每日 1 次，仅玩家主动点击才创建/加载/展示广告，不自动弹窗、不阻断游玩。
+  - 奖励：仅发放纯收集计数「年轮印记」（独立 localStorage key `nianlun_tap_ad_v1`），不影响分数、棋盘、最高分、结算与游戏平衡；提前退出不发奖，失败/无 SDK 时隐藏入口或提示「视频暂时不可用，不影响游戏」。
+  - 真实 SDK 调用：`tap.createRewardedVideoAd({ adUnitId: '1065042', orientation: 'portrait' })`，`load() → show()`，`onClose` 判断 `isEnded === true`，`onError` 解析错误码。
+- 本地构建与验收：
+  - 新包 `publish/taptap-platform/nianlun-forest-h5.zip`：864,957 B，48 文件，sha256 `d114b75658f7d2dd291660bf84ea69160c6ac32365fd1170622134c7b9bd27fe`；入口 `nianlun-forest/index.html`；包内含 `nianlun-forest/js/tap-reward-ad.js`（8,786 B，真实 SDK 代码）；upload 预检 `violations=[]`、`warnings=[]`。
+  - 旧线上包已归档 `publish/taptap-platform/archive/nianlun-forest-h5-V-20261227.zip`（1,124,464 B，sha256 `980b40475fa57ed959268c87ec0737960a718d8083084f6a9f9d43bfe2502c9e`），未改动。
+  - `publish/taptap-play/` 重建后内容哈希与改造前一致（目录 sha256 `ab0c8cbdb0d3c0dfa5f7dfb7d08ca9d20600f40bd447e841643794595ac98fd0`），全文检索无 `createRewardedVideoAd` / `tap-reward-ad` / `1065042`，社区版保持无广告。
+  - 无头 390×844 / 320×568 全流程 `tools/verify-adapter.mjs publish/taptap-platform-h5 taptap-platform-h5`：全部 PASS，零外部网络请求、零控制台错误（日志 `publish/taptap-platform/verify-adapter-tap-platform-h5.log`）。
+  - `tools/verify-tap-ad.mjs`（Playwright 无头模拟）全部 PASS（日志 `publish/taptap-platform/verify-tap-ad.log`）：无 SDK 时广告入口不显示、开始→跳过教学→对局正常、无报错；模拟 SDK 时启动不自动创建/加载/展示广告，点击后按 `load→show` 使用广告位 `1065042`，提前关闭不发奖，完整观看 +1 年轮印记并标记今日已领取，刷新后持久化且不自动弹广告，错误码 `1004` 时友好提示、不发奖、原流程可正常进入对局。
+  - 主版本基线未变：`npm test` 50/50；`nianlun-forest.html` 2,443,356 B（sha256 `8b6e8238ed85f0f1…`）、`nianlun-forest-h5.zip` 1,726,930 B（sha256 `ecae0b04394ecec4…`）未改动。
+- 平台提审流程与回执（2026-12-29）：
+  1. `app create-draft`：`based_on_version_id=1602393`，新草稿 `version_id=1639195`（`V-20261229`），`status=draft`。
+  2. `upload-h5-package publish/taptap-platform/nianlun-forest-h5.zip --screen-orientation 1`：`h5VersionId/package_id=1055605`、`h5PackageId=418624`、`artifactId=473992`，`archive_preflight` 48 条目、`violations=[]`、`warnings=[]`。
+  3. `app select-package`（本稿专用接口，`expected.h5_version_id=1003762` → package `1055605`）：`status=updated`，`package_id=1055605`，`revision/version_id=1639195`；`list-packages` 回读 `current_bindings=[{slot:main,package_id:1055605}]`。
+  4. `get-module package` 读取 `miniapp_ad_enabled` 当前值 `false`（hint：已开通广告变现，可开启小游戏广告）；`save-changes` 提交 `expected=false → value=true`：dry-run 确认请求体 → `--yes` 返回 `updated_fields=[miniapp_ad_enabled]`、`stale=[]`、`revision=1639195`；`get-module package` 回读 `current_value=true`，提审后再次回读仍为 `true`。回执 JSON 在 `publish/taptap-platform/ad-*.json`。
+  5. `precheck-review`（`release_schedule.immediate`）：`blockers=[]`、`preaudit_passed=true`、`preaudit_status=passed`，仅保留 `QUALIFICATION_FACTS_UNCONFIRMED`（`has_ai_content`）提示；`prepare-review-snapshot` → `status=ready`、`revision=1639195`。
+  6. `submit-review --yes`（idempotency-key `nianlun-ad-review-20261229`，`release_schedule.immediate`）：`audit_id=1639195`、`status=reviewing`、`version_id=1639195`；`get-version V-20261229` 回读「审核中」（`status=reviewing`），`list-versions` 显示 `V-20261227` 仍 `online`、`V-20261229` `reviewing`。
+- 线上状态：`V-20261229` 尚未审核通过/上线；当前线上仍为 `V-20261227` 旧包，**广告尚未在线上生效，不产生收益**，需等待审核通过并自动发布后再复核。
 
 ### 3. 小红书小工具
 
@@ -148,3 +173,11 @@ PLAYWRIGHT_PATH="<playwright>" node tools/verify-adapter.mjs publish/bilibili-to
 ### 2026-12-28 18:00（北京时间）回查
 
 - 《年轮之森》各平台无变化：小红书已发布，抖音已投稿，TapTap/Cloudflare/GitHub 均 HTTP 200；B站 Toy 不发布。
+
+### 2026-12-29 22:05（北京时间）：TapTap 开发者平台接入激励视频并提交 V-20261229 审核
+
+- 广告变现配置 `active`：`selected_space_id=1065042`（竖屏），广告位 `1065044/1065042`。
+- 新 H5 包 `publish/taptap-platform/nianlun-forest-h5.zip` 864,957 B / sha256 `d114b75658f7d2dd291660bf84ea69160c6ac32365fd1170622134c7b9bd27fe`，含真实 `tap.createRewardedVideoAd` 代码与主动点击「每日林礼」入口；TapTap Play/小红书/B站 Toy/主版本均保持无广告。
+- 新草稿 `V-20261229`（version_id `1639195`）已绑定 H5 包 `1055605`；`miniapp_ad_enabled` 写入 `true` 并回读确认；预检 `passed`（`blockers=[]`）；已提审：`audit_id=1639195`，`status=reviewing`「审核中」。
+- 线上生效状态：未生效（线上仍为 `V-20261227` 旧包，等待本次审核通过后自动发布）；当前不宣称广告收益。
+- 本地验收：`npm test` 50/50；TapTap H5 包 390×844 / 320×568 无头全流程 PASS；无 SDK 降级与模拟 SDK（取消不发奖/看完发奖/每日一次/错误 1004 降级）全部 PASS。

@@ -189,11 +189,15 @@ function buildMultiFile(outDir, opts = {}) {
     </div>
   </div>`;
   html = html.replace('<body>', `<body>${splash}`);
+  if (opts.ads) {
+    write(path.join(outDir, 'js', 'tap-reward-ad.js'), fs.readFileSync(path.join(ROOT, 'tools', 'tap-reward-ad.js')));
+  }
   const scripts = [
     ...(opts.tapBridge ? ['<script src="./tap-host-bridge.js"></script>'] : []),
     '<script src="./js/assets-data.js"></script>',
     '<script src="./js/game.js"></script>',
     '<script src="./js/boot.js"></script>',
+    ...(opts.ads ? ['<script src="./js/tap-reward-ad.js"></script>'] : []),
   ].join('\n  ');
   html = html.replace('  <script type="module" src="./main.js"></script>', `  ${scripts}`);
   write(path.join(outDir, 'index.html'), html);
@@ -316,6 +320,14 @@ function buildTapTapPlay() {
   return out;
 }
 
+// ---------------- TapTap 开发者平台 H5（仅此包启用激励视频） ----------------
+
+function buildTapTapPlatform() {
+  const out = path.join(PUB, 'taptap-platform-h5');
+  buildMultiFile(out, { ads: true });
+  return out;
+}
+
 // ---------------- 小红书 / B站 Toy ----------------
 
 function buildXhs() {
@@ -402,11 +414,11 @@ function buildZips() {
   const xhsDir = path.join(PUB, 'xiaohongshu');
   const xhsZip = path.join(PUB, 'nianlun-forest-xhs-1.0.0.zip');
   fs.writeFileSync(xhsZip, zipDir(xhsDir));
-  // TapTap 开发者平台 H5：单目录 nianlun-forest/index.html
+  // TapTap 开发者平台 H5：独立广告启用包，单目录 nianlun-forest/index.html
   const tpDir = path.join(PUB, 'taptap-platform');
   fs.mkdirSync(tpDir, { recursive: true });
   const tpZip = path.join(tpDir, 'nianlun-forest-h5.zip');
-  fs.writeFileSync(tpZip, zipDir(path.join(PUB, 'taptap-play'), 'nianlun-forest/'));
+  fs.writeFileSync(tpZip, zipDir(path.join(PUB, 'taptap-platform-h5'), 'nianlun-forest/'));
   // B站 Toy zip
   const toyDir = path.join(PUB, 'bilibili-toy');
   const toyZip = path.join(PUB, 'nianlun-forest-toy.zip');
@@ -426,6 +438,7 @@ function buildPages() {
 
 function main() {
   buildTapTapPlay();
+  buildTapTapPlatform();
   buildXhs();
   buildBilibiliToy();
   buildPages();
@@ -433,7 +446,7 @@ function main() {
   const size = (p) => `${(fs.statSync(p).size / 1024).toFixed(1)} KB`;
   console.log('[adapters] taptap-play index:', size(path.join(PUB, 'taptap-play', 'index.html')), 'total:', size(path.join(PUB, 'taptap-play', 'js', 'game.js')));
   console.log('[adapters] xhs zip:', size(z.xhsZip));
-  console.log('[adapters] taptap-platform zip:', size(z.tpZip));
+  console.log('[adapters] taptap-platform zip:', size(z.tpZip), 'entries dir:', path.join(PUB, 'taptap-platform-h5'));
   console.log('[adapters] bilibili-toy zip:', size(z.toyZip), 'entry:', size(path.join(PUB, 'bilibili-toy', 'index.html')));
 }
 
