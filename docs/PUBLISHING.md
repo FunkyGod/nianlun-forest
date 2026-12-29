@@ -181,3 +181,8 @@ PLAYWRIGHT_PATH="<playwright>" node tools/verify-adapter.mjs publish/bilibili-to
 - 新草稿 `V-20261229`（version_id `1639195`）已绑定 H5 包 `1055605`；`miniapp_ad_enabled` 写入 `true` 并回读确认；预检 `passed`（`blockers=[]`）；已提审：`audit_id=1639195`，`status=reviewing`「审核中」。
 - 线上生效状态：未生效（线上仍为 `V-20261227` 旧包，等待本次审核通过后自动发布）；当前不宣称广告收益。
 - 本地验收：`npm test` 50/50；TapTap H5 包 390×844 / 320×568 无头全流程 PASS；无 SDK 降级与模拟 SDK（取消不发奖/看完发奖/每日一次/错误 1004 降级）全部 PASS。
+
+
+### 2026-12-30 07:35（北京时间）回查
+
+- 《年轮之森》TapTap 开发者平台 V-20261229（audit 1639195，含激励视频广告）已审核通过并上线（线上新版本）；小红书已发布；抖音仍已投稿；站点 HTTP 200。
